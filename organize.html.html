@@ -644,9 +644,9 @@
                 <!-- Buttons -->
                 <div class="buttons-grid">
                     <!-- Row 1 -->
-                    <button class="btn-calc btn-secondary" onclick="addFunc('Math.sin(')">sin</button>
-                    <button class="btn-calc btn-secondary" onclick="addFunc('Math.cos(')">cos</button>
-                    <button class="btn-calc btn-secondary" onclick="addFunc('Math.tan(')">tan</button>
+                    <button class="btn-calc btn-secondary" onclick="addFunc('Math.sin(')">sin°</button>
+                    <button class="btn-calc btn-secondary" onclick="addFunc('Math.cos(')">cos°</button>
+                    <button class="btn-calc btn-secondary" onclick="addFunc('Math.tan(')">tan°</button>
                     <button class="btn-calc btn-secondary" onclick="addFunc('Math.log(')">log</button>
                     <button class="btn-calc btn-operator" onclick="backspace()">⌫</button>
 
@@ -686,7 +686,7 @@
                     <button class="btn-calc btn-secondary" onclick="addNum('(')">(</button>
 
                     <!-- Row 7 -->
-                    <button class="btn-calc btn-clear" onclick="clear()">Clear</button>
+                    <button class="btn-calc btn-clear" onclick="clearCalc()">Clear</button>
                     <button class="btn-calc btn-equal" onclick="calculate()">=</button>
                 </div>
             </div>
@@ -800,6 +800,11 @@
             updateDisplay();
         }
 
+        // Convert degrees to radians helper
+        function degToRad(degrees) {
+            return degrees * (Math.PI / 180);
+        }
+
         // Calculate
         function calculate() {
             if (!op || !prev) return;
@@ -827,11 +832,11 @@
                 updateDisplay();
             } catch (e) {
                 alert('Invalid expression');
-                clear();
+                clearCalc();
             }
         }
 
-        function clear() {
+        function clearCalc() {
             curr = '0';
             prev = '';
             op = '';
@@ -941,16 +946,33 @@
             if (e.key === '.') addNum('.');
             if (e.key === 'Enter' || e.key === '=') { e.preventDefault(); calculate(); }
             if (e.key === 'Backspace') { e.preventDefault(); backspace(); }
-            if (e.key === 'Escape') clear();
+            if (e.key === 'Escape') clearCalc();
         });
 
-        // Math
+        // Math extensions
         Math.factorial = n => {
             if (n < 0) return NaN;
             if (n === 0 || n === 1) return 1;
             let r = 1;
             for (let i = 2; i <= n; i++) r *= i;
             return r;
+        };
+
+        // Override trig functions to work with degrees
+        const originalSin = Math.sin;
+        const originalCos = Math.cos;
+        const originalTan = Math.tan;
+
+        Math.sin = function(degrees) {
+            return originalSin(degToRad(degrees));
+        };
+
+        Math.cos = function(degrees) {
+            return originalCos(degToRad(degrees));
+        };
+
+        Math.tan = function(degrees) {
+            return originalTan(degToRad(degrees));
         };
 
         // Init
